@@ -73,6 +73,14 @@ public sealed class ProductService
 
 All three operations are asynchronous. The Redis connection is initialized when the cache service is created, so ensure the Redis server is reachable and the connection string is valid.
 
+## Run tests
+
+Run the xUnit test suite from the repository root:
+
+```bash
+dotnet test Src/RedisCache.sln
+```
+
 ## License
 
 See [LICENSE](LICENSE).

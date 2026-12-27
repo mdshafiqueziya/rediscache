@@ -38,18 +38,18 @@ jobs:
           /k:"mdshafiqueziya_rediscache"
           /o:"mdshafiqueziya"
           /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.cs.opencover.reportsPaths="coverage.opencover.xml"
+          /d:sonar.cs.vscoveragexml.reportsPaths="coverage.xml"
           /d:sonar.qualitygate.wait=true
 
       - name: Build
         run: dotnet build Src/RedisCache.sln --configuration Release --no-incremental
 
       - name: Run tests and collect coverage
-        run: >-
-          dotnet-coverage collect
-          "dotnet test Src/RedisCache.sln --configuration Release --no-build"
-          --format opencover
-          --output coverage.opencover.xml
+        run: |
+          dotnet-coverage collect \
+            --output coverage.xml \
+            --output-format xml \
+            dotnet test Src/RedisCache.sln --configuration Release --no-build
 
       - name: End SonarCloud analysis
         env:
