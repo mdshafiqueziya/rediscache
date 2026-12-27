@@ -96,6 +96,19 @@ public class RedisCacheServiceTests
     }
 
     [Fact]
+    public async Task GetAsync_WhenStoredValueIsNull_ReturnsDefault()
+    {
+        _database.Setup(database => database.KeyExists("empty", CommandFlags.None))
+            .Returns(true);
+        _database.Setup(database => database.StringGetAsync("empty", CommandFlags.None))
+            .ReturnsAsync(RedisValue.Null);
+
+        var result = await _service.GetAsync<string>("empty");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
     public async Task DeleteAsync_WhenKeyExists_DeletesAndReturnsTrue()
     {
         _database.Setup(database => database.KeyExists("item:1", CommandFlags.None))

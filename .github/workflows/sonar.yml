@@ -55,3 +55,23 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+      - name: Enforce 80% library line coverage
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("coverage.xml").getroot()
+          module = next(
+              (item for item in root.findall(".//module") if item.get("name") == "RedisCache.dll"),
+              None,
+          )
+          if module is None:
+              sys.exit("Coverage report does not contain RedisCache.dll")
+
+          coverage = float(module.get("line_coverage", "0"))
+          print(f"RedisCache line coverage: {coverage:.2f}% (minimum: 80%)")
+          if coverage < 80:
+              sys.exit("RedisCache line coverage is below 80%")
+          PY
